@@ -76,7 +76,7 @@ Parameters:
 Mappings:
   ReleaseConfig:
     Current:
-      SourceVersion: "v202611-dba6d9980824"
+      SourceVersion: "v202611-a141248f20c7"
 
 Conditions:
   SourceVersionNotSpecified: !Equals
