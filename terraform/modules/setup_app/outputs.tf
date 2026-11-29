@@ -14,7 +14,7 @@ output "oidc_redirect_urls" {
 output "setup_links_api" {
   description = "Setup Links invocation configuration used by the request API module"
   value = {
-    invocation_url = "https://${aws_api_gateway_rest_api.this.id}.execute-api.${data.aws_region.current.region}.amazonaws.com/${aws_api_gateway_stage.this.stage_name}/api/setup-links"
+    invocation_url = "${aws_api_gateway_stage.this.invoke_url}${aws_api_gateway_resource.child["setup-links"].path}"
   }
 }
 

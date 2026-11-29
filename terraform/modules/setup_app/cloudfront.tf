@@ -8,6 +8,7 @@ module "web_distribution" {
   default_root_object = "index.html"
   is_ipv6_enabled     = true
   price_class         = "PriceClass_200"
+  web_acl_id          = aws_wafv2_web_acl.cloudfront.arn
 
   origin_access_control = {
     "web-s3" = {
@@ -26,7 +27,10 @@ module "web_distribution" {
     }
     "api-gateway" = {
       domain_name = "${aws_api_gateway_rest_api.this.id}.execute-api.${data.aws_region.current.region}.amazonaws.com"
-      origin_path = "/setup"
+      origin_path = "/${local.api.stage_name}"
+      custom_header = {
+        (local.api.origin_header) = sensitive(terraform_data.origin_token.output)
+      }
       custom_origin_config = {
         http_port              = 80
         https_port             = 443
@@ -126,7 +130,7 @@ module "web_distribution" {
       compress                    = true
     },
     {
-      path_pattern           = "/api/*"
+      path_pattern           = "${local.api.base_path}/*"
       target_origin_id       = "api-gateway"
       viewer_protocol_policy = "https-only"
       allowed_methods = [

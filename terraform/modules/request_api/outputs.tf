@@ -1,7 +1,8 @@
 output "request_api_urls" {
+  description = "Webhook URLs for each configured chat platform"
   value = {
     for key, receiver in local.request_receivers :
-    key => "${module.api_gateway.api_endpoint}${receiver.path}"
+    key => "${aws_api_gateway_stage.this.invoke_url}${receiver.path}"
   }
 }
 

@@ -184,7 +184,7 @@ data "aws_iam_policy_document" "auth_function_access_boundary" {
       test     = "ArnEquals"
       variable = "aws:SourceArn"
       values = [
-        "${module.api_gateway.api_execution_arn}/$default/POST${local.request_receivers[each.value.platform].path}",
+        "${aws_api_gateway_stage.this.execution_arn}/POST${local.request_receivers[each.value.platform].path}",
       ]
     }
 
@@ -234,7 +234,7 @@ data "aws_iam_policy_document" "auth_function_access_boundary" {
       test     = "ArnNotEquals"
       variable = "aws:SourceArn"
       values = [
-        "${module.api_gateway.api_execution_arn}/$default/POST${local.request_receivers[each.value.platform].path}",
+        "${aws_api_gateway_stage.this.execution_arn}/POST${local.request_receivers[each.value.platform].path}",
       ]
     }
   }
@@ -281,6 +281,8 @@ resource "aws_lambda_resource_policy" "auth_function_access_boundary" {
 
   resource_arn = module.lambda[each.key].lambda_function_arn
   policy       = data.aws_iam_policy_document.auth_function_access_boundary[each.key].json
+
+  depends_on = [aws_wafv2_web_acl_association.this]
 }
 
 # Invocation permissions for Enqueue functions

@@ -1,7 +1,11 @@
 locals {
   request_receivers = {
     "slack" = {
-      path                     = "/slack"
+      path = "/slack"
+      required_headers = [
+        "x-slack-signature",
+        "x-slack-request-timestamp",
+      ]
       api_timeout_milliseconds = 3000
       function_timeout_seconds = {
         auth    = 3
@@ -9,7 +13,10 @@ locals {
       }
     },
     "chatwork" = {
-      path                     = "/chatwork"
+      path = "/chatwork"
+      required_headers = [
+        "x-chatworkwebhooksignature",
+      ]
       api_timeout_milliseconds = 3000
       function_timeout_seconds = {
         auth    = 10
@@ -61,4 +68,35 @@ locals {
     local.invoker_function,
     local.dispatcher_function,
   )
+
+  waf = {
+    body_size_limits = {
+      inspection_limit      = "KB_64"
+      block_threshold_bytes = 65536
+    }
+
+    managed_rules = {
+      AWSManagedRulesAmazonIpReputationList = {
+        priority    = 10
+        count_rules = []
+      }
+      AWSManagedRulesCommonRuleSet = {
+        priority    = 20
+        count_rules = ["SizeRestrictions_BODY"]
+      }
+    }
+
+    protected_field_types = [
+      "BODY",
+      "QUERY_STRING",
+    ]
+
+    sensitive_headers = [
+      "authorization",
+      "cookie",
+      "x-amz-security-token",
+      "x-slack-signature",
+      "x-chatworkwebhooksignature",
+    ]
+  }
 }

@@ -1,71 +1,3 @@
-locals {
-  root_resources = {
-    "api" = {
-      parent_resource_key = null
-      path_part           = "api"
-      methods             = []
-    }
-  }
-  child_resources = {
-    "proxy" = {
-      parent_resource_key = "api"
-      path_part           = "{proxy+}"
-      methods = [
-        {
-          http_method   = "GET"
-          authorization = "NONE"
-        },
-        {
-          http_method   = "POST"
-          authorization = "NONE"
-        },
-      ]
-    }
-    "setup-links" = {
-      parent_resource_key = "api"
-      path_part           = "setup-links"
-      methods = [
-        {
-          http_method   = "POST"
-          authorization = "AWS_IAM"
-        },
-      ]
-    }
-  }
-
-  all_resources = merge(
-    local.root_resources,
-    local.child_resources,
-  )
-  method_definitions = merge(
-    [
-      for resource_key, resource in local.all_resources :
-      {
-        for method in resource.methods :
-        "${resource_key}-${lower(method.http_method)}" => {
-          resource_key  = resource_key
-          http_method   = method.http_method
-          authorization = method.authorization
-          integration = {
-            type                 = "AWS_PROXY"
-            http_method          = "POST"
-            integration_uri      = module.setup_api_function.lambda_function_invoke_arn
-            timeout_milliseconds = 29000
-          }
-        }
-      }
-    ]...
-  )
-
-  oidc_chat_tools = [
-    "slack",
-  ]
-  oidc_redirect_paths = {
-    for chat_tool in local.oidc_chat_tools :
-    chat_tool => "${local.root_resources["api"].path_part}/oidc/${chat_tool}/callback"
-  }
-}
-
 check "unique_api_resource_keys" {
   assert {
     condition = length(
@@ -102,13 +34,6 @@ resource "aws_api_gateway_resource" "child" {
   rest_api_id = aws_api_gateway_rest_api.this.id
   parent_id   = aws_api_gateway_resource.root[each.value.parent_resource_key].id
   path_part   = each.value.path_part
-}
-
-locals {
-  api_resource_ids = merge(
-    { for key, resource in aws_api_gateway_resource.root : key => resource.id },
-    { for key, resource in aws_api_gateway_resource.child : key => resource.id },
-  )
 }
 
 resource "aws_api_gateway_method" "this" {
@@ -153,7 +78,7 @@ resource "aws_api_gateway_deployment" "this" {
 resource "aws_api_gateway_stage" "this" {
   rest_api_id   = aws_api_gateway_rest_api.this.id
   deployment_id = aws_api_gateway_deployment.this.id
-  stage_name    = "setup"
+  stage_name    = local.api.stage_name
 }
 
 resource "aws_api_gateway_method_settings" "this" {
@@ -174,7 +99,7 @@ data "aws_iam_policy_document" "invoke_setup_links" {
   statement {
     actions = ["execute-api:Invoke"]
     resources = [
-      "${aws_api_gateway_rest_api.this.execution_arn}/${aws_api_gateway_stage.this.stage_name}/POST/api/setup-links",
+      "${aws_api_gateway_stage.this.execution_arn}/POST/api/setup-links",
     ]
   }
 }

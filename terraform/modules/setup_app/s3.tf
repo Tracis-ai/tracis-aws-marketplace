@@ -70,11 +70,10 @@ locals {
 resource "aws_s3_object" "web_asset" {
   for_each = setsubtract(local.web_files, ["index.html"])
 
-  bucket       = module.web_bucket.s3_bucket_id
-  key          = each.value
-  source       = "${local.web_directory}/${each.value}"
-  source_hash  = filemd5("${local.web_directory}/${each.value}")
-  content_type = lookup(local.web_content_types, reverse(split(".", each.value))[0], "application/octet-stream")
+  bucket         = module.web_bucket.s3_bucket_id
+  key            = each.value
+  content_type   = lookup(local.web_content_types, reverse(split(".", each.value))[0], "application/octet-stream")
+  content_base64 = sensitive(filebase64("${local.web_directory}/${each.value}"))
   cache_control = (
     startswith(each.value, "assets/")
     ? join(",", [
@@ -95,11 +94,10 @@ resource "aws_s3_object" "web_asset" {
 }
 
 resource "aws_s3_object" "web_index" {
-  bucket       = module.web_bucket.s3_bucket_id
-  key          = "index.html"
-  source       = "${local.web_directory}/index.html"
-  source_hash  = filemd5("${local.web_directory}/index.html")
-  content_type = "text/html; charset=utf-8"
+  bucket         = module.web_bucket.s3_bucket_id
+  key            = "index.html"
+  content_type   = "text/html; charset=utf-8"
+  content_base64 = sensitive(filebase64("${local.web_directory}/index.html"))
   cache_control = join(",", [
     "no-cache",
     "no-store",

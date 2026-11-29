@@ -76,7 +76,7 @@ Parameters:
 Mappings:
   ReleaseConfig:
     Current:
-      SourceVersion: "v202611-a141248f20c7"
+      SourceVersion: "v202611-e2efdf849262"
 
 Conditions:
   SourceVersionNotSpecified: !Equals
@@ -580,6 +580,48 @@ Resources:
               - cloudfront:GetOriginRequestPolicy
               - cloudfront:ListOriginRequestPolicies
             Resource: "*"
+          - Sid: WebACLAccess
+            Effect: Allow
+            Action:
+              - wafv2:CreateWebACL
+              - wafv2:GetWebACL
+              - wafv2:UpdateWebACL
+              - wafv2:DeleteWebACL
+              - wafv2:ListTagsForResource
+              - wafv2:TagResource
+              - wafv2:UntagResource
+              - wafv2:GetLoggingConfiguration
+              - wafv2:PutLoggingConfiguration
+              - wafv2:DeleteLoggingConfiguration
+            Resource:
+              - !Sub "arn:${AWS::Partition}:wafv2:us-east-1:${AWS::AccountId}:global/webacl/${Prefix}-tracis-ai-setup-edge/*"
+              - !Sub "arn:${AWS::Partition}:wafv2:${AWS::Region}:${AWS::AccountId}:regional/webacl/${Prefix}-tracis-ai-setup-api/*"
+              - !Sub "arn:${AWS::Partition}:wafv2:${AWS::Region}:${AWS::AccountId}:regional/webacl/${Prefix}-request-api/*"
+          - Sid: ManagedRuleSetAccess
+            Effect: Allow
+            Action:
+              - wafv2:CreateWebACL
+              - wafv2:UpdateWebACL
+            Resource:
+              - !Sub "arn:${AWS::Partition}:wafv2:us-east-1:${AWS::AccountId}:global/managedruleset/*/*"
+              - !Sub "arn:${AWS::Partition}:wafv2:${AWS::Region}:${AWS::AccountId}:regional/managedruleset/*/*"
+          - Sid: RegionalWebACLAssociationAccess
+            Effect: Allow
+            Action:
+              - wafv2:AssociateWebACL
+              - wafv2:DisassociateWebACL
+              - wafv2:GetWebACLForResource
+            Resource: "*"
+            Condition:
+              StringEquals:
+                aws:RequestedRegion: !Ref AWS::Region
+          - Sid: SetupWAFLogGroupAccess
+            Effect: Allow
+            Action:
+              - logs:TagResource
+              - logs:UntagResource
+              - logs:ListTagsForResource
+            Resource: !Sub "arn:${AWS::Partition}:logs:us-east-1:${AWS::AccountId}:log-group:aws-waf-logs-${Prefix}-tracis-ai-setup-edge"
 
   CodeBuildDeployAgent:
     Type: AWS::CodeBuild::Project
