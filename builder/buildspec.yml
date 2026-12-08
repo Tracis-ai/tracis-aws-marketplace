@@ -6,12 +6,18 @@ env:
     TF_VERSION: "1.14.8"
     TF_OS: linux
     TF_ARCH: arm64
+    # terraform_1.14.8_linux_arm64.zip (cashapp/hermit-packages@41e568785bcb84a21c8b1bbe23d18ef614dfe56a)
+    TF_ZIP_SHA256: "c953171cde6b25ca0448c3b29a90d2f46c0310121e18742ec8f89631768e770c"
     TF_EXEC_PATH: terraform
 phases:
   install:
     commands:
       - echo Installing Terraform...
-      - curl -sL https://releases.hashicorp.com/terraform/${TF_VERSION}/terraform_${TF_VERSION}_${TF_OS}_${TF_ARCH}.zip > terraform.zip
+      - |
+        set -euo pipefail
+        curl --fail --silent --show-error --location --output terraform.zip \
+          "https://releases.hashicorp.com/terraform/${TF_VERSION}/terraform_${TF_VERSION}_${TF_OS}_${TF_ARCH}.zip"
+        printf '%s  terraform.zip\n' "${TF_ZIP_SHA256}" | sha256sum -c -
       - unzip terraform.zip -d /tmp
       - chmod +x /tmp/terraform
       - export PATH=/tmp:$PATH
