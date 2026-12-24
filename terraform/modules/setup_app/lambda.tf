@@ -56,10 +56,6 @@ module "setup_api_function" {
         actions   = ["bedrock:InvokeModel"]
         resources = local.invocation_resource_arns_for_context_generation
       },
-      "describe-log-groups" = {
-        actions   = ["logs:DescribeLogGroups"]
-        resources = ["*"]
-      },
       "context-item-access" = {
         actions = [
           "dynamodb:GetItem",

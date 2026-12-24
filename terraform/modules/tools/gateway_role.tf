@@ -31,8 +31,8 @@ module "gateway_role" {
     }
   }
 
-  create_inline_policy = length(local.enabled_tools) > 0
-  inline_policy_permissions = length(local.enabled_tools) == 0 ? {} : {
+  create_inline_policy = true
+  inline_policy_permissions = {
     ToolLambdaInvocation = {
       effect  = "Allow"
       actions = ["lambda:InvokeFunction"]

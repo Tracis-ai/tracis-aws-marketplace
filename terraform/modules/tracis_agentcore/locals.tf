@@ -38,10 +38,8 @@ locals {
       TRACIS_RUNTIME_PLATFORM            = "agentcore"
       AGENT_PROCESS_TIMEOUT_SECONDS      = "300"
       LOG_LEVEL                          = "INFO"
-      FASTMCP_LOG_LEVEL                  = "INFO"
       STATISTICS_LOG_GROUP_NAME          = aws_cloudwatch_log_group.statistics.name
       TOOL_GATEWAY_URL                   = var.gateway_tools_config.gateway_url
-      ENABLE_MYSQL_TOOLS                 = tostring(contains(var.gateway_tools_config.enabled_tools, "mysql"))
       INPUT_GUARDRAIL_ID                 = aws_bedrock_guardrail.input.guardrail_id
       INPUT_GUARDRAIL_VERSION            = aws_bedrock_guardrail_version.input.version
       OUTPUT_GUARDRAIL_ID                = aws_bedrock_guardrail.output.guardrail_id

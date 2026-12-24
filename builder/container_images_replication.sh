@@ -1,11 +1,14 @@
 readonly AGENT_SOURCE_IMAGE_REPOSITORY="709825985650.dkr.ecr.us-east-1.amazonaws.com/btm/tracisai-free"
 readonly MYSQL_TOOLS_SOURCE_IMAGE_REPOSITORY="709825985650.dkr.ecr.us-east-1.amazonaws.com/btm/tracisai-mysql-tools"
+readonly CLOUDWATCH_TOOLS_SOURCE_IMAGE_REPOSITORY="709825985650.dkr.ecr.us-east-1.amazonaws.com/btm/tracisai-cloudwatch-tools"
 
-readonly DEFAULT_AGENT_IMAGE_TAG="20261210-122016-27fac352"
-readonly DEFAULT_MYSQL_TOOLS_IMAGE_TAG="20261210-122011-8cabd75b"
+readonly DEFAULT_AGENT_IMAGE_TAG="20261224-132216-05c5bd0c"
+readonly DEFAULT_MYSQL_TOOLS_IMAGE_TAG="20261224-132217-57cc03f8"
+readonly DEFAULT_CLOUDWATCH_TOOLS_IMAGE_TAG="20261224-132215-529fd713"
 
 readonly DEFAULT_AGENT_IMAGE_URL="${AGENT_SOURCE_IMAGE_REPOSITORY}:${DEFAULT_AGENT_IMAGE_TAG}"
 readonly DEFAULT_MYSQL_TOOLS_IMAGE_URL="${MYSQL_TOOLS_SOURCE_IMAGE_REPOSITORY}:${DEFAULT_MYSQL_TOOLS_IMAGE_TAG}"
+readonly DEFAULT_CLOUDWATCH_TOOLS_IMAGE_URL="${CLOUDWATCH_TOOLS_SOURCE_IMAGE_REPOSITORY}:${DEFAULT_CLOUDWATCH_TOOLS_IMAGE_TAG}"
 
 readonly EXPIRED_AGENT_IMAGE_URLS=(
   "709825985650.dkr.ecr.us-east-1.amazonaws.com/btm/tracis-free:20260520-125957-0fb7c715"
@@ -41,6 +44,10 @@ resolve_image_url() {
       default_image_url="${DEFAULT_MYSQL_TOOLS_IMAGE_URL}"
       expired_image_urls=("${EXPIRED_MYSQL_TOOLS_IMAGE_URLS[@]:-}")
       ;;
+    cloudwatch_tools)
+      default_image_url="${DEFAULT_CLOUDWATCH_TOOLS_IMAGE_URL}"
+      expired_image_urls=()
+      ;;
     *)
       echo "Unsupported image type: ${image_type}" >&2
       return 1
@@ -57,6 +64,12 @@ resolve_image_url() {
   done
 
   if [ -z "${image_url}" ]; then
+    if [ "${image_type}" = "cloudwatch_tools" ] \
+      && { [ -z "${CLOUDWATCH_TOOLS_SOURCE_IMAGE_REPOSITORY}" ] || [ -z "${DEFAULT_CLOUDWATCH_TOOLS_IMAGE_TAG}" ]; }; then
+      echo "The standard CloudWatch Tool image has not been configured. Set CLOUDWATCH_TOOLS_SOURCE_IMAGE_REPOSITORY and DEFAULT_CLOUDWATCH_TOOLS_IMAGE_TAG in builder/container_images_replication.sh." >&2
+      echo "Verify pull access in builder/CloudFormation.yml (PullSourceImages) and the source ECR repository policy." >&2
+      return 1
+    fi
     if [ "${image_type}" = "mysql_tools" ] && [ -z "${DEFAULT_MYSQL_TOOLS_IMAGE_TAG}" ]; then
       echo "The standard MySQL image has not been published. Specify MySqlToolsImageUrl." >&2
       return 1
@@ -86,6 +99,9 @@ prepare_image() {
       ;;
     mysql_tools)
       source_repository="${MYSQL_TOOLS_SOURCE_IMAGE_REPOSITORY}"
+      ;;
+    cloudwatch_tools)
+      source_repository="${CLOUDWATCH_TOOLS_SOURCE_IMAGE_REPOSITORY}"
       ;;
   esac
 

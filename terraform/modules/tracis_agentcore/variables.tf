@@ -32,10 +32,9 @@ variable "model_config" {
 }
 
 variable "gateway_tools_config" {
-  description = "AgentCore Gateway URL and enabled tools"
+  description = "AgentCore Gateway connection configuration"
   type = object({
-    enabled_tools = set(string)
-    gateway_url   = string
+    gateway_url = string
   })
   nullable = false
 }

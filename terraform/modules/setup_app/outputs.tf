@@ -30,3 +30,8 @@ output "mysql_schema_reader_function" {
   description = "MySQL schema reader Lambda function information"
   value       = try(module.schema_reader.functions["mysql"], null)
 }
+
+output "cloudwatch_schema_reader_function" {
+  description = "CloudWatch schema reader Lambda function information"
+  value       = try(module.schema_reader.functions["cloudwatch"], null)
+}

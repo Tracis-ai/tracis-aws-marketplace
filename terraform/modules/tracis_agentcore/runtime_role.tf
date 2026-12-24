@@ -69,12 +69,14 @@ module "agentcore_runtime_role" {
         "arn:aws:logs:${data.aws_region.current.region}:${data.aws_caller_identity.current.account_id}:log-group:/aws/bedrock-agentcore/runtimes/*:log-stream:*",
       ]
     }
+    AgentCoreRuntimeLogGroupDiscovery = {
+      effect    = "Allow"
+      actions   = ["logs:DescribeLogGroups"]
+      resources = ["*"]
+    }
     AgentCoreRuntimeObservability = {
-      effect = "Allow"
-      actions = [
-        "logs:DescribeLogGroups",
-        "logs:PutResourcePolicy",
-      ]
+      effect  = "Allow"
+      actions = ["logs:PutResourcePolicy"]
       resources = [
         "arn:aws:logs:${data.aws_region.current.region}:${data.aws_caller_identity.current.account_id}:log-group:/aws/bedrock-agentcore/runtimes/${local.runtime_name}-*",
       ]
@@ -150,19 +152,6 @@ module "agentcore_runtime_role" {
     BedrockModelSubscription = {
       effect    = "Allow"
       actions   = ["aws-marketplace:Subscribe"]
-      resources = ["*"]
-    }
-    CloudWatchLogsQuery = {
-      effect = "Allow"
-      actions = [
-        "logs:DescribeLogGroups",
-        "logs:DescribeQueryDefinitions",
-        "logs:GetQueryResults",
-        "logs:ListAnomalies",
-        "logs:ListLogAnomalyDetectors",
-        "logs:StartQuery",
-        "logs:StopQuery",
-      ]
       resources = ["*"]
     }
   }

@@ -1,5 +1,5 @@
 locals {
-  tools = merge(
+  enabled_tool_configs = merge(
     var.mysql_connection.enabled ? {
       mysql = {
         description             = "MySQL Tool Lambda target"
@@ -10,12 +10,14 @@ locals {
         }
       }
     } : {},
+    {
+      cloudwatch = {
+        description             = "CloudWatch Tool Lambda target"
+        tool_schema_source_path = "${path.module}/tool_definitions/cloudwatch.json"
+        vpc_config              = null
+      }
+    },
   )
-
-  enabled_tool_configs = {
-    for key, tool in local.tools : key => tool
-    if var.container_image_urls[key] != null
-  }
 
   enabled_vpc_tool_configs = {
     for key, tool in local.enabled_tool_configs : key => tool

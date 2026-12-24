@@ -49,8 +49,15 @@ variable "mysql_connection" {
 variable "container_image_urls" {
   description = "Container image URLs keyed by tool name"
   type = object({
-    mysql = optional(string)
+    mysql      = optional(string)
+    cloudwatch = string
   })
+  nullable = false
+
+  validation {
+    condition     = try(trimspace(var.container_image_urls.cloudwatch) != "", false)
+    error_message = "container_image_urls.cloudwatch must be a non-null, non-empty image URL."
+  }
 
   validation {
     condition = alltrue([
@@ -58,5 +65,14 @@ variable "container_image_urls" {
       image_url == null ? true : trimspace(image_url) != ""
     ])
     error_message = "container_image_urls values must be null or non-empty strings."
+  }
+
+  validation {
+    condition = (
+      var.mysql_connection.enabled
+      ? try(trimspace(var.container_image_urls.mysql) != "", false)
+      : true
+    )
+    error_message = "container_image_urls.mysql must contain an image URL when MySQL is enabled."
   }
 }

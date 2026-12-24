@@ -89,6 +89,17 @@ variable "mysql_tools_image_url" {
   }
 }
 
+variable "cloudwatch_tools_image_url" {
+  description = "Internal CloudWatch Tool image URI supplied by the distribution pipeline in the deployment Region"
+  type        = string
+  nullable    = false
+
+  validation {
+    condition     = trimspace(var.cloudwatch_tools_image_url) != ""
+    error_message = "cloudwatch_tools_image_url must contain the standard CloudWatch Tool image URI."
+  }
+}
+
 variable "enable_setup_app" {
   description = "Whether to deploy the TracisAI Setup application"
   type        = bool

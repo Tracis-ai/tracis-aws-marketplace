@@ -4,16 +4,30 @@ variable "prefix" {
 }
 
 variable "enabled_tools" {
-  description = "Names of tools with configured container image"
+  description = "Tool or schema reader functions selected by the calling module"
   type        = list(string)
+  nullable    = false
 }
-
 
 variable "container_image_urls" {
   description = "Container image URLs keyed by tool name"
   type = object({
-    mysql = optional(string)
+    mysql      = optional(string)
+    cloudwatch = string
   })
+  nullable = false
+
+  validation {
+    condition     = try(trimspace(var.container_image_urls.cloudwatch) != "", false)
+    error_message = "container_image_urls.cloudwatch must be a non-null, non-empty image URL."
+  }
+
+  validation {
+    condition = alltrue([
+      for tool in var.enabled_tools : try(trimspace(var.container_image_urls[tool]) != "", false)
+    ])
+    error_message = "Every enabled tool or schema reader must have a non-empty image URL."
+  }
 }
 
 variable "handler" {

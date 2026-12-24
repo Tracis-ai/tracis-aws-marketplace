@@ -140,8 +140,7 @@ module "agent" {
   }
   pii_output_entity_types = local.pii_output_entity_types
   gateway_tools_config = {
-    enabled_tools = module.tools.enabled_tools
-    gateway_url   = module.tools.gateway_url
+    gateway_url = module.tools.gateway_url
   }
 }
 
@@ -163,7 +162,8 @@ module "tools" {
     )
   }
   container_image_urls = {
-    mysql = local.enable_mysql_connection ? trimspace(var.mysql_tools_image_url) : null
+    mysql      = local.enable_mysql_connection ? trimspace(var.mysql_tools_image_url) : null
+    cloudwatch = trimspace(var.cloudwatch_tools_image_url)
   }
 }
 
@@ -207,7 +207,8 @@ module "setup_app" {
     )
   }
   schema_reader_image_urls = {
-    mysql = local.enable_mysql_connection ? trimspace(var.mysql_tools_image_url) : null
+    mysql      = local.enable_mysql_connection ? trimspace(var.mysql_tools_image_url) : null
+    cloudwatch = trimspace(var.cloudwatch_tools_image_url)
   }
   enabled_tools = module.tools.enabled_tools
   tool_sg_ids = {

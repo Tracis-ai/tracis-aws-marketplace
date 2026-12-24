@@ -24,15 +24,15 @@ variable "setup_api_image_url" {
 variable "schema_reader_image_urls" {
   description = "Container image URLs for schema readers keyed by tool name"
   type = object({
-    mysql = optional(string)
+    mysql      = optional(string)
+    cloudwatch = string
   })
-  default = {}
+  nullable = false
 }
 
 variable "enabled_tools" {
-  description = "Enabled tool names supplied by the tools module"
+  description = "Tool names supplied by the tools module to select Setup schema readers"
   type        = set(string)
-  default     = []
   nullable    = false
 }
 

@@ -30,14 +30,10 @@ data "aws_iam_policy_document" "gateway_resource" {
     actions   = ["bedrock-agentcore:InvokeGateway"]
     resources = [aws_bedrockagentcore_gateway.this.gateway_arn]
 
-    dynamic "condition" {
-      for_each = length(local.enabled_tools) > 0 ? [1] : []
-
-      content {
-        test     = "ArnNotEquals"
-        variable = "aws:PrincipalArn"
-        values   = [var.runtime_role.arn]
-      }
+    condition {
+      test     = "ArnNotEquals"
+      variable = "aws:PrincipalArn"
+      values   = [var.runtime_role.arn]
     }
   }
 }
